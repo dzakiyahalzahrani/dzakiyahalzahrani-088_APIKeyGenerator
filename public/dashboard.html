@@ -5,19 +5,146 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
     <style>
-        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        h2 { color: #343a40; }
-        #logoutBtn { padding: 8px 15px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; background-color: white; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        th { background-color: #007bff; color: white; }
-        .key-column { font-family: monospace; font-weight: bold; color: #17a2b8; }
-        .action-btn { padding: 5px 10px; margin-right: 5px; cursor: pointer; border: none; border-radius: 4px; }
-        .edit-btn { background-color: #ffc107; color: #333; }
-        .save-btn { background-color: #28a745; color: white; }
-        .cancel-btn { background-color: #6c757d; color: white; }
-        .loading { text-align: center; margin-top: 50px; }
+        /* --- General Styles --- */
+        body { 
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            padding: 30px; 
+            background-color: #f7f9fc;
+            color: #1e293b; 
+        }
+        
+        /* --- Header & Logout Button --- */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+        h2 { 
+            color: #1e293b; 
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+        #logoutBtn { 
+            padding: 8px 18px; 
+            background-color: #ef4444; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+        #logoutBtn:hover {
+            background-color: #dc2626;
+        }
+
+        /* --- Table Styles --- */
+        table { 
+            width: 100%; 
+            border-collapse: separate; 
+            border-spacing: 0; 
+            background-color: white; 
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td { 
+            border: none; 
+            padding: 12px 15px; 
+            text-align: left; 
+            border-bottom: 1px solid #e2e8f0; 
+        }
+        thead tr th { 
+            background-color: #4f46e5;
+            color: white; 
+            font-weight: 600;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        /* --- API Key Column --- */
+        .key-column { 
+            font-family: 'Consolas', monospace; 
+            font-size: 0.9rem;
+            color: #3b82f6; 
+            word-break: break-all;
+        }
+
+        /* --- Action Buttons --- */
+        .action-btn { 
+            padding: 6px 14px; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 4px; 
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-right: 5px; /* Spasi antar tombol */
+        }
+        .action-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .edit-btn { 
+            background-color: #fcd34d; 
+            color: #333; 
+        }
+        .edit-btn:hover {
+            background-color: #fbbf24;
+        }
+        
+        .save-btn { 
+            background-color: #10b981; 
+            color: white; 
+        }
+        .save-btn:hover {
+            background-color: #059669;
+        }
+        
+        .cancel-btn { 
+            background-color: #94a3b8;
+            color: white; 
+            margin-left: 5px;
+        }
+        .cancel-btn:hover {
+            background-color: #64748b;
+        }
+
+        .delete-btn { /* <-- GAYA BARU */
+            background-color: #ef4444; 
+            color: white; 
+        }
+        .delete-btn:hover {
+            background-color: #dc2626;
+        }
+        
+        /* --- Loading Message --- */
+        .loading { 
+            text-align: center; 
+            margin-top: 50px; 
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        /* Input saat Edit Mode */
+        td input[type="text"] {
+            width: 90%;
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        td input[type="text"]:focus {
+            border-color: #4f46e5;
+            outline: none;
+        }
     </style>
 </head>
 <body>
@@ -121,6 +248,7 @@
                     <td>${formattedDate}</td>
                     <td>
                         <button class="action-btn edit-btn" data-id="${user.id}" onclick="toggleEdit(${user.id}, this)">Edit</button>
+                        <button class="action-btn delete-btn" data-id="${user.id}" onclick="deleteUser(${user.id})">Hapus</button> 
                     </td>
                 `;
             });
@@ -146,6 +274,10 @@
                 cancelButton.onclick = () => cancelEdit(userId);
                 cell.appendChild(cancelButton);
                 
+                // Sembunyikan tombol Hapus saat mode Edit
+                const deleteButton = cell.querySelector('.delete-btn');
+                if (deleteButton) deleteButton.style.display = 'none';
+
                 // Ubah sel menjadi input field
                 ['firstName', 'lastName', 'email'].forEach(field => {
                     const cell = row.querySelector(`[data-field="${field}"]`);
@@ -215,6 +347,40 @@
                 alert('Terjadi error koneksi saat menyimpan perubahan.');
             }
         }
+        
+        // --- Fungsi: Delete User (BARU) ---
+        async function deleteUser(userId) {
+            if (!confirm(`Yakin ingin menghapus User ID ${userId}? Aksi ini tidak dapat dibatalkan.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/users/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    alert(`User ID ${userId} berhasil dihapus.`);
+                    loadUsers(); // Muat ulang tabel
+                } else {
+                    const errorData = await response.json();
+                    alert(`Gagal Hapus: ${errorData.message}`);
+                }
+            } catch (error) {
+                console.error('Error saat menghapus:', error);
+                alert('Terjadi error koneksi saat menghapus pengguna.');
+            }
+        }
+        
+        // Agar fungsi bisa dipanggil dari HTML (onclick)
+        window.toggleEdit = toggleEdit;
+        window.cancelEdit = cancelEdit;
+        window.saveChanges = saveChanges;
+        window.deleteUser = deleteUser; // <-- BARU
 
         // Panggil fungsi untuk memuat data saat halaman dimuat
         loadUsers();
