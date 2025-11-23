@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Pendaftaran User</title>
+    <style>
+        /* --- General Styles --- */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #f0f4f7, #e0e9f0); /* Background terang gradien */
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        
+        /* --- Container Card --- */
+        .container { 
+            background-color: #ffffff; 
+            padding: 35px; /* Padding lebih besar */
+            border-radius: 12px; /* Sudut lebih bulat */
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Shadow lebih menonjol */
+            width: 380px; /* Ukuran sedikit lebih lebar */
+            transition: transform 0.3s ease;
+        }
+
+        /* --- Header dan Teks --- */
+        h3 { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            color: #34495e; /* Warna gelap yang elegan */
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        /* --- Input Fields --- */
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            font-weight: 500; 
+            color: #555;
+        }
+        input[type="text"], 
+        input[type="email"] { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border: 1px solid #c9d2db; 
+            border-radius: 8px; /* Input sudut bulat */
+            box-sizing: border-box; 
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+        }
+
+        /* --- API Key Field Khusus --- */
+        #apiKeyField { 
+            background-color: #e9ecef; /* Abu-abu terang */
+            cursor: default; 
+            font-family: monospace;
+            color: #495057;
+            border: 1px dashed #adb5bd; /* Border garis putus-putus */
+        }
+
+        /* --- Button Group --- */
+        .button-group { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 25px; 
+        }
+        button { 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            color: white; 
+            font-weight: bold; 
+            font-size: 1rem;
+            flex-grow: 1; /* Agar tombol mengisi ruang yang tersedia */
+            margin: 0 5px;
+            transition: background-color 0.3s ease, transform 0.1s;
+        }
+
+        /* --- Generate Key Button --- */
+        #generateKeyBtn { 
+            background-color: #007bff; 
+        }
+        #generateKeyBtn:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        /* --- Save Data Button --- */
+        #saveDataBtn { 
+            background-color: #28a745; 
+        }
+        #saveDataBtn:hover {
+            background-color: #1e7e34;
+            transform: translateY(-1px);
+        }
+        
+        /* --- Admin Login Link --- */
+        .admin-login { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            padding: 10px 15px; 
+            background-color: #343a40; 
+            color: #f8f9fa; 
+            text-decoration: none; 
+            border-radius: 6px; 
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+        .admin-login:hover {
+            background-color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <a href="login.html" class="admin-login">Admin Login</a>
+
+    <div class="container">
+        <h3>Formulir Pendaftaran User</h3>
+
+        <form id="registrationForm">
+            <label for="firstName">First Name:</label>
+            <input type="text" id="firstName" required>
+
+            <label for="lastName">Last Name:</label>
+            <input type="text" id="lastName" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+
+            <label for="apiKeyField">API Key (Generated):</label>
+            <input type="text" id="apiKeyField" readonly required>
+            
+            <p id="message" style="color: red;"></p>
+
+            <div class="button-group">
+                <button type="button" id="generateKeyBtn">Generate API Key</button>
+                <button type="submit" id="saveDataBtn">Save Data</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

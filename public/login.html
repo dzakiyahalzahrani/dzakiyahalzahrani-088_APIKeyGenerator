@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <style>
+        /* --- General Styles --- */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #1f2833, #343a40); /* Background gelap gradien */
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            color: #f8f9fa; /* Warna teks body terang */
+        }
+        
+        /* --- Container Card --- */
+        .container { 
+            background-color: #ffffff; /* Card latar putih */
+            padding: 40px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); /* Shadow lebih lembut */
+            width: 350px; /* Ukuran sedikit lebih lebar */
+            color: #333; 
+            transition: transform 0.3s ease;
+        }
+
+        /* --- Header dan Teks --- */
+        h3 { 
+            text-align: center; 
+            margin-bottom: 30px; 
+            color: #007bff; /* Warna biru profesional */
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        /* --- Input Fields --- */
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            font-weight: 500; 
+            color: #555;
+        }
+        input[type="email"], 
+        input[type="password"] { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 25px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            box-sizing: border-box; 
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        }
+
+        /* --- Button --- */
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            background-color: #007bff; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 1.1rem;
+            transition: background-color 0.3s ease, transform 0.1s;
+        }
+        button:hover { 
+            background-color: #0056b3; 
+            transform: translateY(-1px); /* Efek hover halus */
+        }
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* --- Message/Error Display --- */
+        #message { 
+            text-align: center; 
+            margin-top: 20px; 
+            font-weight: 600; 
+            font-size: 0.95rem;
+        }
+
+        /* --- Back Link --- */
+        .back-link { 
+            position: absolute; 
+            top: 25px; 
+            left: 25px; 
+            color: #adb5bd; /* Warna abu-abu yang lebih halus */
+            text-decoration: none; 
+            font-weight: 500; 
+            font-size: 1rem;
+            transition: color 0.3s;
+        }
+        .back-link:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">← Kembali ke Pendaftaran User</a>
+    <div class="container">
+        <h3>Admin Login</h3>
+        <form id="adminLoginForm">
+            <label for="email">Email:</label>
+            <input type="email" id="email" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" required>
+            
+            <button type="submit">Login</button>
+            <p id="message"></p>
+        </form>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('adminLoginForm');
+        const messageElement = document.getElementById('message');
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageElement.textContent = 'Mencoba login...';
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Berhasil Login: Simpan Token JWT
+                    localStorage.setItem('adminToken', data.token);
+                    messageElement.style.color = 'green';
+                    messageElement.textContent = 'Login Berhasil! Mengalihkan...';
+                    
+                    // Alihkan ke halaman dashboard
+                    window.location.href = 'dashboard.html';
+
+                } else {
+                    messageElement.style.color = 'red';
+                    messageElement.textContent = `❌ Login Gagal: ${data.message}`;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                messageElement.style.color = 'red';
+                messageElement.textContent = '❌ Terjadi error koneksi server.';
+            }
+        });
+    </script>
+</body>
+</html>

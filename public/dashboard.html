@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background-color: #f8f9fa; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        h2 { color: #343a40; }
+        #logoutBtn { padding: 8px 15px; background-color: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; background-color: white; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #007bff; color: white; }
+        .key-column { font-family: monospace; font-weight: bold; color: #17a2b8; }
+        .action-btn { padding: 5px 10px; margin-right: 5px; cursor: pointer; border: none; border-radius: 4px; }
+        .edit-btn { background-color: #ffc107; color: #333; }
+        .save-btn { background-color: #28a745; color: white; }
+        .cancel-btn { background-color: #6c757d; color: white; }
+        .loading { text-align: center; margin-top: 50px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Dashboard Administrasi Pengguna</h2>
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <div class="loading" id="loadingMessage">Memuat data pengguna...</div>
+    
+    <table id="userTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>API Key</th>
+                <th>Registered At</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="userTableBody">
+            </tbody>
+    </table>
+
+    <script>
+        const userTableBody = document.getElementById('userTableBody');
+        const userTable = document.getElementById('userTable');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const token = localStorage.getItem('adminToken');
+
+        // Pengecekan Autentikasi
+        if (!token) {
+            alert('Anda harus login sebagai Admin terlebih dahulu.');
+            window.location.href = 'login.html';
+        }
+
+        // --- Logout Handler ---
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'login.html';
+        });
+
+        // --- Fungsi Utama: Load Data Users ---
+        async function loadUsers() {
+            loadingMessage.style.display = 'block';
+            userTable.style.display = 'none';
+
+            try {
+                const response = await fetch('/admin/users', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    // Jika token tidak valid, alihkan ke login
+                    if (response.status === 401) {
+                         alert('Sesi habis atau token tidak valid. Silakan login kembali.');
+                         localStorage.removeItem('adminToken');
+                         window.location.href = 'login.html';
+                    }
+                    throw new Error('Gagal mengambil data.');
+                }
+
+                const users = await response.json();
+                renderUsers(users);
+
+            } catch (error) {
+                console.error('Error memuat data:', error);
+                loadingMessage.textContent = '❌ Gagal memuat data pengguna. Silakan coba login kembali.';
+            } finally {
+                loadingMessage.style.display = 'none';
+                userTable.style.display = 'table';
+            }
+        }
+
+        // --- Fungsi: Render Data ke Tabel ---
+        function renderUsers(users) {
+            userTableBody.innerHTML = '';
+            users.forEach(user => {
+                const row = userTableBody.insertRow();
+                row.id = `row-${user.id}`;
+                
+                // Format tanggal
+                const formattedDate = new Date(user.createdAt).toLocaleDateString('id-ID', {
+                    year: 'numeric', month: 'short', day: 'numeric'
+                });
+
+                // Tampilkan data (termasuk API Key dari relasi)
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td data-field="firstName">${user.firstName}</td>
+                    <td data-field="lastName">${user.lastName}</td>
+                    <td data-field="email">${user.email}</td>
+                    <td class="key-column">${user.ApiKey ? user.ApiKey.key : 'N/A'}</td>
+                    <td>${formattedDate}</td>
+                    <td>
+                        <button class="action-btn edit-btn" data-id="${user.id}" onclick="toggleEdit(${user.id}, this)">Edit</button>
+                    </td>
+                `;
+            });
+        }
+        
+        // --- Fungsi: Toggle Edit Mode ---
+        function toggleEdit(userId, buttonElement) {
+            const row = document.getElementById(`row-${userId}`);
+            const isEditing = row.classList.contains('editing');
+            
+            if (!isEditing) {
+                // MASUK MODE EDIT
+                row.classList.add('editing');
+                buttonElement.textContent = 'Save';
+                buttonElement.className = 'action-btn save-btn';
+                buttonElement.onclick = () => saveChanges(userId);
+                
+                // Tambahkan tombol Cancel
+                const cell = buttonElement.parentNode;
+                const cancelButton = document.createElement('button');
+                cancelButton.textContent = 'Cancel';
+                cancelButton.className = 'action-btn cancel-btn';
+                cancelButton.onclick = () => cancelEdit(userId);
+                cell.appendChild(cancelButton);
+                
+                // Ubah sel menjadi input field
+                ['firstName', 'lastName', 'email'].forEach(field => {
+                    const cell = row.querySelector(`[data-field="${field}"]`);
+                    const currentValue = cell.textContent;
+                    cell.innerHTML = `<input type="text" value="${currentValue}" data-original="${currentValue}">`;
+                });
+
+            } else {
+                // (Ini hanya terjadi jika user klik Save, tapi kita pisahkan logicnya ke saveChanges)
+            }
+        }
+        
+        // --- Fungsi: Cancel Edit ---
+        function cancelEdit(userId) {
+             const row = document.getElementById(`row-${userId}`);
+             row.classList.remove('editing');
+             loadUsers(); // Cara termudah untuk me-reset tampilan
+        }
+
+        // --- Fungsi: Save Changes ---
+        async function saveChanges(userId) {
+            const row = document.getElementById(`row-${userId}`);
+            const newData = {};
+            let isChanged = false;
+
+            ['firstName', 'lastName', 'email'].forEach(field => {
+                const input = row.querySelector(`[data-field="${field}"] input`);
+                const originalValue = input.dataset.original;
+                const newValue = input.value;
+
+                if (newValue !== originalValue) {
+                    newData[field] = newValue;
+                    isChanged = true;
+                }
+            });
+
+            if (!isChanged) {
+                 alert('Tidak ada perubahan data.');
+                 cancelEdit(userId);
+                 return;
+            }
+
+            if (!confirm('Yakin ingin menyimpan perubahan?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/admin/users/${userId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(newData)
+                });
+                
+                if (response.ok) {
+                    alert('Data berhasil diupdate!');
+                    loadUsers(); // Muat ulang data
+                } else {
+                    const errorData = await response.json();
+                    alert(`Gagal Update: ${errorData.message}`);
+                }
+
+            } catch (error) {
+                console.error('Error saat menyimpan:', error);
+                alert('Terjadi error koneksi saat menyimpan perubahan.');
+            }
+        }
+
+        // Panggil fungsi untuk memuat data saat halaman dimuat
+        loadUsers();
+    </script>
+</body>
+</html>
