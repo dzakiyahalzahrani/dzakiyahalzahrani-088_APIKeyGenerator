@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formulir Pendaftaran User</title>
-    <style>
+    <style> 
         /* --- General Styles --- */
         body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: linear-gradient(135deg, #f0f4f7, #e0e9f0); /* Background terang gradien */
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; /* Menggunakan font yang lebih umum dan modern */
+            background-color: #f7f9fc; /* Warna latar belakang abu-abu sangat terang */
             display: flex; 
             justify-content: center; 
             align-items: center; 
@@ -19,109 +19,123 @@
         /* --- Container Card --- */
         .container { 
             background-color: #ffffff; 
-            padding: 35px; /* Padding lebih besar */
-            border-radius: 12px; /* Sudut lebih bulat */
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15); /* Shadow lebih menonjol */
-            width: 380px; /* Ukuran sedikit lebih lebar */
-            transition: transform 0.3s ease;
+            padding: 40px; /* Padding sedikit lebih besar */
+            border-radius: 10px; /* Sudut halus */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* Shadow yang lebih lembut */
+            width: 400px; /* Ukuran sedikit lebih lebar */
+            border: 1px solid #e1e4eb; /* Border halus untuk definisi */
+            transition: box-shadow 0.3s ease;
         }
 
         /* --- Header dan Teks --- */
         h3 { 
             text-align: center; 
             margin-bottom: 30px; 
-            color: #34495e; /* Warna gelap yang elegan */
-            font-size: 1.6rem;
-            font-weight: 600;
+            color: #1e293b; /* Warna sangat gelap, profesional */
+            font-size: 1.8rem;
+            font-weight: 700;
         }
 
         /* --- Input Fields --- */
         label { 
             display: block; 
-            margin-bottom: 5px; 
-            font-weight: 500; 
-            color: #555;
+            margin-bottom: 6px; 
+            font-weight: 600; /* Lebih tebal sedikit */
+            color: #475569; /* Warna abu-abu medium */
+            font-size: 0.95rem;
         }
         input[type="text"], 
         input[type="email"] { 
             width: 100%; 
-            padding: 12px; 
-            margin-bottom: 20px; 
-            border: 1px solid #c9d2db; 
-            border-radius: 8px; /* Input sudut bulat */
+            padding: 10px 14px; /* Padding disesuaikan */
+            margin-bottom: 25px; 
+            border: 1px solid #cbd5e1; /* Border abu-abu terang */
+            border-radius: 6px; 
             box-sizing: border-box; 
             font-size: 1rem;
-            transition: border-color 0.3s, box-shadow 0.3s;
+            color: #334155;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
         input:focus {
-            border-color: #007bff;
+            border-color: #4f46e5; /* Warna ungu profesional */
             outline: none;
-            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); /* Shadow fokus yang halus */
         }
 
         /* --- API Key Field Khusus --- */
         #apiKeyField { 
-            background-color: #e9ecef; /* Abu-abu terang */
+            background-color: #f1f5f9; /* Abu-abu sangat terang */
             cursor: default; 
-            font-family: monospace;
-            color: #495057;
-            border: 1px dashed #adb5bd; /* Border garis putus-putus */
+            font-family: 'Consolas', monospace;
+            color: #1e293b;
+            border: 1px solid #e2e8f0; /* Border solid, lebih bersih */
         }
 
         /* --- Button Group --- */
         .button-group { 
             display: flex; 
-            justify-content: space-between; 
-            margin-top: 25px; 
+            gap: 10px; /* Mengganti space-between dengan gap */
+            margin-top: 30px; 
         }
         button { 
-            padding: 12px 20px; 
+            padding: 10px 15px; 
             border: none; 
             border-radius: 6px; 
             cursor: pointer; 
             color: white; 
-            font-weight: bold; 
+            font-weight: 600; /* Sedikit lebih tebal */
             font-size: 1rem;
-            flex-grow: 1; /* Agar tombol mengisi ruang yang tersedia */
-            margin: 0 5px;
-            transition: background-color 0.3s ease, transform 0.1s;
+            flex-grow: 1; 
+            transition: background-color 0.2s ease, transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Sedikit shadow pada tombol */
         }
 
-        /* --- Generate Key Button --- */
+        /* --- Generate Key Button (Primary) --- */
         #generateKeyBtn { 
-            background-color: #007bff; 
+            background-color: #4f46e5; /* Warna ungu utama */
         }
         #generateKeyBtn:hover {
-            background-color: #0056b3;
+            background-color: #4338ca;
             transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
         }
 
-        /* --- Save Data Button --- */
+        /* --- Save Data Button (Secondary/Success) --- */
         #saveDataBtn { 
-            background-color: #28a745; 
+            background-color: #10b981; /* Warna hijau yang lebih tenang */
         }
         #saveDataBtn:hover {
-            background-color: #1e7e34;
+            background-color: #059669;
             transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
         }
         
         /* --- Admin Login Link --- */
         .admin-login { 
             position: absolute; 
-            top: 20px; 
-            right: 20px; 
-            padding: 10px 15px; 
-            background-color: #343a40; 
-            color: #f8f9fa; 
+            top: 25px; 
+            right: 30px; 
+            padding: 8px 16px; 
+            background-color: #ffffff; 
+            color: #4f46e5; /* Warna ungu utama */
             text-decoration: none; 
             border-radius: 6px; 
-            font-weight: 500;
-            transition: background-color 0.3s;
+            font-weight: 600;
+            border: 1px solid #4f46e5; /* Border ungu */
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
         }
         .admin-login:hover {
-            background-color: #495057;
+            background-color: #4f46e5;
+            color: #ffffff;
         }
-    </style>
+
+        /* Peningkatan style untuk pesan sukses/error */
+        #message {
+            font-weight: 600;
+            margin-top: 5px;
+            font-size: 0.9rem;
+        }
+    </style> 
 </head>
 <body>
     <a href="login.html" class="admin-login">Admin Login</a>
